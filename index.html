@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Académica IESTP CSR</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        /* CSS: Estilo Profesional, Colorido y Llamativo (Rojo, Azul, Amarillo) */
+        :root {
+            --color-primary-azul: #0056b3;
+            --color-secondary-rojo: #e63946;
+            --color-accent-amarillo: #ffc300;
+            --color-bg: #f8f9fa;
+            --color-text-dark: #212529;
+            --color-text-light: #ffffff;
+            --color-borde: #dee2e6;
+            --color-shadow: rgba(0, 0, 0, 0.2);
+            --color-success: #28a745;
+            --color-warning: #ffc107;
+            --color-danger: #dc3545;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text-dark);
+            padding: 20px;
+        }
+
+        /* Encabezado */
+        header {
+            background-color: var(--color-primary-azul);
+            color: var(--color-text-light);
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px var(--color-shadow);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-accent-amarillo);
+        }
+
+        header h2 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .header-logo {
+            max-width: 150px;
+            height: auto;
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 50%;
+        }
+
+        @media (max-width: 768px) {
+            .header-logo {
+                position: static;
+                transform: none;
+                margin: 0 auto 10px;
+                display: block;
+            }
+        }
+
+        /* Panel de Control y Selectores */
+        .controls-panel {
+            background-color: var(--color-text-light);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: var(--color-primary-azul);
+            margin-bottom: 5px;
+        }
+
+        select, input[type="date"] {
+            padding: 10px;
+            border: 2px solid var(--color-primary-azul);
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button.btn-primary {
+            padding: 11px 20px;
+            background-color: var(--color-primary-azul);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button.btn-primary:hover {
+            background-color: #003d7e;
+            transform: scale(1.03);
+        }
+
+        button.btn-success {
+            padding: 10px 15px;
+            background-color: var(--color-success);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        button.btn-success:hover { background-color: #218838; }
+
+        button.btn-info {
+            padding: 10px 15px;
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        button.btn-info:hover { background-color: #138496; }
+
+        /* Estilo para las secciones de Contenido */
+        #content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--color-secondary-rojo);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: var(--color-accent-amarillo);
+        }
+
+        .tab-controls {
+            display: flex;
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            background-color: var(--color-borde);
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background-color: var(--color-primary-azul);
+            color: white;
+        }
+
+        /* Estilos de Tabla */
+        .table-container {
+            overflow-x: auto;
+            background-color: var(--color-text-light);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1000px; /* Asegura scroll si hay muchas columnas */
+        }
+
+        th, td {
+            border: 1px solid var(--color-borde);
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--color-primary-azul);
+            color: var(--color-accent-amarillo);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        tr:hover { background-color: rgba(255, 195, 0, 0.1); } /* Hover amarillo claro */
+
+        th.fixed-col, td.fixed-col {
+            position: sticky;
+            left: 0;
+            background-color: inherit;
+            z-index: 1;
+            width: 150px;
+        }
+
+        /* Inputs de nota */
+        input.input-nota {
+            width: 45px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        input.input-nota:focus {
+            border-color: var(--color-secondary-rojo);
+            outline: none;
+        }
+
+        .nota-desaprobada { color: var(--color-danger); font-weight: bold; }
+        .nota-aprobada { color: var(--color-success); font-weight: bold; }
+        .final-average { font-weight: bold; }
+
+        /* Select de asistencia */
+        select.input-asistencia {
+            padding: 3px 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        select.input-asistencia option[value="P"] { background-color: var(--color-success); color: white;}
+        select.input-asistencia option[value="F"] { background-color: var(--color-danger); color: white;}
+        select.input-asistencia option[value="J"] { background-color: var(--color-warning); color: black;}
+
+        /* Zona de Botones de Acción inferior */
+        .action-zone {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        /* Ocultar elementos en impresión normal */
+        @media print {
+            body { padding: 0; background-color: white;}
+            .controls-panel, .tab-controls, .action-zone, button, header .header-logo, header h2 {
+                display: none !important;
+            }
+            header { background-color: white !important; color: black !important; padding: 10px; box-shadow: none; border: none; margin-bottom: 5px;}
+            header h1 { color: black; margin: 0; font-size: 1.5em;}
+            .table-container { box-shadow: none; padding: 0;}
+            table { width: 100%; font-size: 12px; border: 1px solid black; }
+            th, td { border: 1px solid black; padding: 4px; }
+            th { background-color: #eee; color: black;}
+            .nota-desaprobada { text-decoration: underline; color: black;}
+            .print-only-title { display: block !important; text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 10px;}
+        }
+
+        .print-only-title { display: none; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="../IMG/image_572108.jpg" alt="Logo IESTP CSR" class="header-logo"> <h1>IESTP "CARLOS SALAZAR ROMERO"</h1>
+    <h2>Sistema de Gestión Integrada de Notas y Asistencia (SIGNA)</h2>
+</header>
+
+<div class="controls-panel">
+    <div class="form-group">
+        <label for="carreraSelect">Programa de Estudios:</label>
+        <select id="carreraSelect">
+            <option value="">Seleccione Carrera...</option>
+            <option value="DSI">Desarrollo de sistemas de información</option>
+            <option value="EI">Electricidad Industrial</option>
+            <option value="ET">Enfermería Técnica</option>
+            <option value="ELIND">Electrónica Industrial</option>
+            <option value="QI">Química Industrial</option>
+            <option value="CONT">Contabilidad</option>
+            <option value="MA">Mecatrónica Automotriz</option>
+            <option value="MPI">Mecánica de Producción Industrial</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="cicloSelect">Ciclo Académico:</label>
+        <select id="cicloSelect">
+            <option value="">Seleccione Ciclo...</option>
+            <option value="1">Ciclo I</option>
+            <option value="2">Ciclo II</option>
+            <option value="3">Ciclo III</option>
+            <option value="4">Ciclo IV</option>
+            <option value="5">Ciclo V</option>
+            <option value="6">Ciclo VI</option>
+        </select>
+    </div>
+
+    <button class="btn-primary" id="btnCargarEstudiantes">Cargar Grupo</button>
+</div>
+
+<div id="content-area" style="display:none;">
+    <div class="sub-header">
+        <h3 id="carreraCicloTitulo">Grupo: Selección...</h3>
+        <span id="fechaActual"></span>
+    </div>
+
+    <div class="tab-controls">
+        <button class="tab-btn active" onclick="showView('notas')">REGISTRO DE NOTAS</button>
+        <button class="tab-btn" onclick="showView('asistencia')">REGISTRO DE ASISTENCIA</button>
+    </div>
+
+    <div id="notas-view">
+        <div class="table-container">
+            <h4 class="print-only-title" id="print-title-notas">Registro de Notas - IESTP "Carlos Salazar Romero"</h4>
+            <table id="tableNotas">
+                <thead>
+                    <tr id="notasHeader">
+                        <th class="fixed-col">No.</th>
+                        <th class="fixed-col">APELLIDOS Y NOMBRES</th>
+                        </tr>
+                </thead>
+                <tbody id="notasBody">
+                    </tbody>
+            </table>
+        </div>
+        <div class="action-zone no-print">
+            <button class="btn-info" onclick="printTable('notas')">Imprimir Registro de Notas</button>
+            <button class="btn-success" onclick="exportToExcel('notas')">Exportar Notas a Excel</button>
+        </div>
+    </div>
+
+    <div id="asistencia-view" style="display:none;">
+        <div class="controls-panel no-print" style="margin-top:0; border:1px solid var(--color-borde);">
+             <div class="form-group" style="min-width:auto; flex-grow:1;">
+                <label for="asistenciaDate">Seleccionar Fecha:</label>
+                <input type="date" id="asistenciaDate">
+            </div>
+            <div class="form-group" style="min-width:auto; flex-grow:1;">
+                <label for="asistenciaCursoSelect">Curso para asistencia:</label>
+                <select id="asistenciaCursoSelect">
+                    <option value="">Cargando cursos...</option>
+                </select>
+            </div>
+             <button class="btn-primary" id="btnCargarAsistencia" onclick="loadAttendanceForDate()">Ver Asistencia</button>
+        </div>
+
+        <div class="table-container">
+            <h4 class="print-only-title" id="print-title-asistencia">Registro de Asistencia - IESTP "Carlos Salazar Romero"</h4>
+            <table id="tableAsistencia">
+                <thead>
+                    <tr>
+                        <th class="fixed-col">No.</th>
+                        <th class="fixed-col">APELLIDOS Y NOMBRES</th>
+                        <th>Estado de Asistencia</th>
+                    </tr>
+                </thead>
+                <tbody id="asistenciaBody">
+                    </tbody>
+            </table>
+        </div>
+        <div class="action-zone no-print">
+            <button class="btn-info" onclick="printTable('asistencia')">Imprimir Asistencia de Hoy</button>
+            <button class="btn-success" onclick="exportAttendanceToExcel()">Exportar Asistencia Seleccionada a Excel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- DATOS GLOBALES (CARGA COMPLETA SOLICITADA) ---
+
+// 1. Catálogo completo de Carreras y Cursos (con todos los cursos solicitados)
+const catalogoCursos = {
+    "DSI": { // Desarrollo de sistemas de información
+        "1": ["LOGICA DE PROGRAMACION", "MODELAMIENTO DE DATOS", "METODOLOGIA DEL DESARROLLO DE SOFTWARE", "FUNDAMENTO DE REDES", "DISEÑO UI/UX", "COMUNICACIÓN ORAL", "APLICACIONES DE INTERNET"],
+        "2": ["SOPORTE DE TI", "TECNICAS DE PROGRAMACION", "ARQUITECTURA DE ENTORNO WEB", "DISEÑO DE SISTEMAS", "INTERPRETACION Y PRODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["HERRAMIENTAS DE DESARROLLO DE SOFTWARE", "DISEÑO WEB", "PROGRAMACION DE DISPOSITIVOS MOVILES", "PROGRAMACION DE BASE DE DATOS", "INGLES PARA LA COMUNICACIÓN ORAL", "INNOVACION PARA EL IMPACTO LOCAL"],
+        "4": ["LENGUAJE DE PROGRAMACION DISTRIBUIDA", "GESTION DE PROYECTOS DE TI", "DESARROLLO DE SOLUCIONES INFORMATICAS", "ADMINISTRACION DE BASE DATOS", "APLICACIONES MOVILES", "COMPRENSION Y REDACCION DE INGLES", "INNOVACION PARA EL IMPACTO GLOBAL"],
+        "5": ["DESARROLLO DE APLICACIONES WEB", "PROGRAMACION DE SERVICIOS WEB", "SEGURIDAD DE APLICACIONES", "PRUEBAS Y CALIDAD DE SOFTWARE", "EXPLORACION Y DISEÑO", "DISEÑO PLAN DE NEGOCIOS", "COMPORTAMIENTO ETICO"],
+        "6": ["GESTION DE SERVICIOS DE TI", "GESTION DE SERVIDORES", "INSTALACION Y CONFIGURACION DE REDES", "SOPORTE DE AUDITORIA DE TI", "FABRICACION DIGITAL", "IMPLEMENTACION DEL EMPRENDIMIENTO", "ESTRATEGIAS PARA LA SOLUCION DE PROBLEMAS"]
+    },
+    "EI": { // Electricidad Industrial
+        "1": ["CIRCUITOS ELECTRICOS DC y AC", "ELECTRONICA BASICA", "MEDICIONES ELECTRICAS Y ELECTRONICAS", "CALCULO APLICADO A LA ELECTRICIDAD Y ELECTRONICA", "INSTALACIONES ELECTRICAS DOMESTICAS Y COMERCIALES", "MONTAJE ELECTROMECANICO", "COMUNICACIÓN ORAL", "APLICACIONES DE INTERNET"],
+        "2": ["CIRCUITOS DIGITALES", "RIESGOS Y SEGURIDAD ELECTRICA", "TABLEROS ELECTRICOS", "INSTALACIONES ELECTRICAS INDUSTRIALES", "CAD ELECTRICO", "INTERPRETACION Y PRODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["ELECTRICIDAD AUTOMOTRIZ Y NAVAL", "SUMINISTROS DE BAJA TENSION", "DIAGNOSTICO Y MANTENIMIENTO DE SUMINISTRO ELECTRICO", "MAQUINAS ELECTRICAS", "SISTEMA DE REFRIGERACION Y AIRE ACONDICIONADO", "INGLES PARA LA COMUNICACIÓN ORAL", "INNOVACION PARA EL IMPACTO LOCAL"],
+        "4": ["SUMINISTROS DE MEDIA TENSION", "FUENTES DE ENERGIA RENOVABLES", "SISTEMAS DE CONTROL ELECTROMECANICO", "PROGRAMACION APLICADA A LA ELECTROTECNIA", "INSTALACION DE MAQUINAS ELECTRICAS", "COMPRENSION Y REDACCION EN INGLES", "INNOVACION PARA EL IMPACTO GLOBAL"],
+        "5": ["REDES INDUSTRIALES Y SCADA", "INSTRUMENTACION Y CONTROL DE PROCESOS INDUSTRIALES", "EXPLORACION Y DISEÑO", "SISTEMAS ELECTROHIDRAULICOS Y ELECTRONEUMATICOS", "REDES DE TRANSMISION DE DATOS", "COMPORTAMIENTO ETICO", "DISEÑO DE PLAN DE NEGOCIOS"],
+        "6": ["INDUSTRIA 4.0", "GESTION DE PROYECTOS TECNOLOGICOS", "CONTROLADOR LOGICO PROGRAMABLE", "ELECTRONICA DE POTENCIA", "FABRICACION DIGITAL", "ESTRATEGIAS PARA LA SOLUCION DE PROBLEMAS", "IMPLEMENTACION DEL EMPRENDIMIENTO"]
+    },
+    "ET": { // Enfermería Técnica
+        "1": ["SALUD COMUNITARIA", "EDUCACION PARA LA SALUD", "PROMOCION DE LA SALUD", "ANATOMÍA Y FISIOLOGÍA HUMANA", "COMUNICACIÓN ORAL", "APLICACIONES DE INTERNET"],
+        "2": ["SALUD PUBLICA", "SALUD OCUPACIONAL", "INMUNIZACIONES", "EPIDEMIOLOGÍA", "PRIMEROS AUXILIOS", "INTERPRETACION Y PRPODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["CUIDADOS EN PACIENTE HOSPITALIZADOS", "BIOSEGURIDAD EN SALUD", "DOCUMENTACION EN SALUD", "PROCEDIMIENTOS INVASIVOS Y NO INVASIVOS", "INGLES PARA LA COMUNICACIÓN ORAL", "INNOVACIÓN TECNOLÓGICA PARA EL IMPACTO LOCAL"],
+        "4": ["ATENCION AL ADULTO CON PATOLOGÍAS", "MUESTRAS BIOLOGICAS", "NUTRICION Y DIETAS", "ADMINISTRACION DE MEDICAMENTOS", "COMPRENSION Y REDACCION EN INGLES", "INNOVACION TECNOLOGICA PARA EL IMPACTO GLOBAL"],
+        "5": ["SALUD MATERNA", "ASISTENCIA AL NIÑO Y ADOLESCENTE", "SALUD MENTAL", "FISIOTERAPIA Y REHABILITACION", "DISEÑO DE PLAN DE NEGOCIOS", "COMPORTAMIENTO ETICO"],
+        "6": ["SALUD BUCAL", "ATENCION AL USUARIO ONCOLOGICO", "ASISTENCIA AL ADULTO MAYOR", "ASISTENCIA AL USUARIO QUIRURGICO", "MEDICINA ALTERNATIVA Y COMPLEMENTARIA", "ESTRATEGIA PARA LA SOLUCION DE PROBLEMAS", "IMPLEMENTACION DEL EMPRENDIMIENTO"]
+    },
+     "ELIND": { // Electrónica Industrial
+        "1": ["Circuitos eléctricos y electrónicos", "Circuitos digitales", "Mediciones eléctricas", "Cálculo aplicado a la electrónica", "Riesgos y seguridad eléctrica", "Comunicación Oral", "Aplicaciones de Internet"],
+        "2": ["Instalaciones eléctricas", "nstalación de Tableros eléctricos", "Instalación de Máquinas eléctricas", "Instrumentación industrial", "Instalación de sistemas electrónicos", "Interpretación y producción de textos", "Ofimática"],
+        "3": ["Máquinas Neumáticas e hidraúlicas", "Instalación de Cableado estructurado", "Redes Inalámbricas", "Router y Switches", "Sistemas de control de procesos", "Sensores y actuadores", "Inglés para la comunicación oral", "Innovación para el impacto local"],
+        "4": ["Sistemas neumáticos e hidraúlicos", "Diagnóstico de sistemas electromecánicos", "Implementación de Sistemas Mecatrónicos", "Implementación de Proyectos electrónicos", "Microcontroladores", "Comprensión y redacción en inglés", "Innovación para el impacto global"],
+        "5": ["Redes industriales y Seguridad de Datos", "Sistemas de supervisión, control y adquisición de datos", "Sistemas de Controlador Lógico Programable", "Exploración y diseño", "Sistemas Telemáticos industriales", "Comportamiento Etico", "Diseño de plan de negocios"],
+        "6": ["Procesamiento Digital de Imágenes", "Fabricación Digital", "Nuevas tecnologías aplicada a la Industria", "Robótica industrial", "Sistemas Electrónicos Navales", "Estrategias para la solución de problemas", "Implementación del emprendimiento"]
+    },
+    "QI": { // Química Industrial
+        "1": ["TECNICAS DE MUESTREO", "ENSAYOS SENSORIALES INDUSTRIALES", "CÁLCULOS QUIMICOS ANALÍTICOS", "OPERACIONES ANALÍTICAS EN LABORATORIO", "MONITOREO AMBIENTGAL", "COMUNICACIÓN ORAL", "APLICACIONES DE INTERNET"],
+        "2": ["ANÁLISIS QUIMIICOS INDUSTRIALES", "ANÁLISIS BROMATOLOGICOS INDUSTRIALES", "ANÁLISIS INSTRUMENTALES INDUSTRIALES", "ANÁLISIS QUIMICOS AMBIENTALES", "INTERPRETACION Y PRODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["SEGURIDAD Y SALUD EN EL TRABAJO", "METROLOGIA INDUSTRIAL", "INOCUIDAD INDUSTRIAL", "SISTEMAS DE GESTIÓN DE LA CALIDAD", "BUENAS PRÁCTICAS DE ALMACENAMIENTO", "INGLES PARA LA COMUNICACIÓN ORAL", "INNOVACION PARA EL IMPACTO LOCAL"],
+        "4": ["VARIABLES DE CONTROL DE PROCESOS INDUSTRIALES", "ANÁLISIS DE PELIGROS Y PUNTOS CRITICOS DE CONTROL", "HERRAMIENTAS DE CALIDAD", "TRATAMIENTO DE EFLUENTES", "TECNICAS DE ALMACENAMIENTO Y MANIFPULACIÓN", "COMPRENSION Y REDACCION DE INGLES", "INNOVACION PARA EL IMPACTO GLOBAL"],
+        "5": ["OPERACIONES EN SERVICIOS AUXILIARES DE PROCESOS", "BALANCE DE MATERIA Y ENERGÍA", "TRANSPORTE DE FLUIDOS", "PROCESOS QUIMICOS ORGÁNICOS", "COMPORTAMIENTO ETICO", "DISEÑO DE PLAN DE NEGOCIOS"],
+        "6": ["PROCESOS BIOTECNOLÓGICOS", "PROCESOS QUIMICOS INORGÁNICOS", "PROCESAMIENTO DE MINERALES", "TRATAMIENTO DE SÓLIDOS", "PROCESOS QUÍMICOS SOSTENIBLES", "IMPLEMENTACION DEL EMPRENDIMIENTO", "ESTRATEGIAS PARA LA SOLUCION DE PROBLEMAS"]
+    },
+    "CONT": { // Contabilidad
+        "1": ["Contabilidad general", "Plan Contable General Empresarial", "Documentación comercial contable", "Administracion empresarial", "Comunicación oral", "Aplicaciones de internet"],
+        "2": ["Contabilidad aplicada al comercio", "Normas internacionales de información financiera", "Legislación tributaria", "Legislación laboral", "Interpretación y producción de textos", "Oimática"],
+        "3": ["Costos comerciales y de servicios", "Sistemas administrativos del sector público", "Contabilidad del sector servicios", "Planeamiento estratégico", "Software aplicados a la contabilidad", "Ingles para la comunicación oral", "Innovación para el impacto local"],
+        "4": ["Contabilidad de sociedades", "Contabilidad del sector extractivo", "Costo industriales", "Contabilidad gubernamental", "Comprensión y redacción en inglés", "Innovación para el impacto global"],
+        "5": ["Formulación de estados inancieros", "Procesos de auditoria", "3 Cálculo inanciero", "Contabilidad de entidades inancieras", "Comportamiento etico", "Diseño de plan de negocios"],
+        "6": ["Análisis e interpretación de estados inancieros", "Finanzas empresariales", "Formulación y evaluación de proyectos", "Técnica presupuestal", "Control interno", "Estrategias para la solución de problemas", "Implementación del emprendimiento"]
+    },
+     "MA": { // Mecatrónica Automotriz
+        "1": ["DIBUJO MECANICO", "MECANICA DE BANCO", "SISTEMA DE SUSPENSION Y DIRECCION", "FLUIDOS Y LUBRICANTES", "MANTENIMIENTO PROGRAMADO DE VEHICULOS AUTOMOTRICES", "COMUNICACIÓN ORAL", "APLICACIÓN DE INTERNET"],
+        "2": ["FUNDAMENTOS ELECTRICOS", "SISTEMA DE FRENOS", "SEGURIDAD INDUSTRIAL", "NEUMATICA E HIDRAULICA", "CALCULO DE SUSPENSIÓN, DIRECCIÓN Y FRENOS", "INTERPRETACION Y PRODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["SISTEMA DE CARGA Y ARRANQUE", "FUNDAMENTOS ELECTRONICOS", "SISTEMA DE LUCES", "SISTEMA DE ENCENDIDO ELECTRICO Y ELECTRONICO", "CONTROLES AUXILIARES", "INGLES PARA LA COMUNICACIÓN ORAL", "EXPLORACION Y DISEÑO", "INNOVACION PARA EL IMPACTO LOCAL"],
+        "4": ["MECANISMO DE EMBRAGUE Y CAJA DE VELOCIDADES", "TRANSMISION DE FUERZA", "SOLDADURA APLICADA A MECANISMOS AUTOMOTRICES", "FABRICACION DIGITAL", "INNOVACION PARA EL IMPACTO GLOBAL", "COMPRENSION Y REDACCION EN INGLES"],
+        "5": ["MOTORES DE COMBUSTION INTERNA OTTO", "INYECCION ELECTRONICA OTTO", "SISTEMAS MULTIPLEXADOS", "UNIDAD DE CONTROL ELECTRONICO AUTOMOTRIZ", "CONVERSION DE SISTEMA DUAL, GLP, GNV", "COMPORTAMIENTO ETICO", "DISEÑO DE PLAN DE NEGOCIOS"],
+        "6": ["MANTENIMIENTO DE BOMBAS Y SITEMA DE INYECCION", "MOTORES DE COMBUSTION INTERNA DIESEL", "INYECCION ELECTRONICA DIESEL", "MAQUINARIA PESADA", "ESTRATEGIAS PARA LA SOLUCION DE PROBLEMAS", "IMPLEMENTACION DEL EMPRENDIDMIENTO"]
+    },
+    "MPI": { // Mecánica de Producción Industrial
+        "1": ["DIBUJO TECNICO", "MECANICA DE BANCO", "DIBUJO Y CALCULO DE SOLDADURA", "SEGURIDAD Y SALUD OCUPACIONAL", "MATERIALES INDUSTRIALES", "SOLDADURA OXIACETILENICA", "COMUNICACIÓN ORAL", "APLICACIONES A INTERNET"],
+        "2": ["LECTURA DE PLANOS", "AUTOCAD", "DISEÑO MECANICO CON SOFTWARE CAD CAM", "SOLDADURA POR ARCO ELECTRICO ( SMAW)", "SOLDADURAS ESPECIALES", "CONTROL DE CALIDAD EN UNIONES SOLDADAS", "INTERPRETACION Y PRODUCCION DE TEXTOS", "OFIMATICA"],
+        "3": ["METROLOGIA DIMENCIONAL", "MAQUINAS BASICAS", "MECANIZADO CON TORNO", "MECANIZADO CON RECTIFICADORAS", "EXPLORACION Y DISEÑO", "INGLES PARA LA COMUNICACIÓN ORAL", "INNOVACION PARA EL IMPACTO LOCAL"],
+        "4": ["CALDERERIA INDUSTRIAL", "MECANIZADO CON FRESADORA", "MAQUINAS HERRAMIENTAS CNC", "FABRICACION DIGITAL", "COMPRENSION Y REDACCION EN INGLES", "INNOVACION PARA EL IMPACTO GLOBAL"],
+        "5": ["MATRICERIA", "MOLDES PERMANENTES", "MODELERIA Y FUNDICION", "TRATAMIENTO TERMICO Y ENSAYOS", "GESTION DE MANTENIMIENTO", "COMPORTAMIENTO ETICO", "DISEÑO DE PLAN DE NEGOCIOS"],
+        "6": ["MANTENIMIENTO MECANICO INDUSTRIAL", "INSTALACIONES ELECTRICAS", "AUTOMATIZACION INDUSTRIAL", "NEUMATICA E HIDRAULICA", "ESTRATEGIAS PARA LA SOLUCION DE PROBLEMAS", "IMPLEMENTACION DEL EMPRENDIMIENTO"]
+    }
+};
+
+const nombresAlumnosFicticios = [
+    "QUISPE ALVAREZ JUAN", "HINOSTROZA SANCHEZ PEDRO", "FLORES CHAVEZ MARIA", "LOPEZ FLORES JORGE",
+    "GONZALES MENDOZA ROSA", "CASTRO REYES ANGEL", "DIAZ ESPINOZA ELENA", "SANCHEZ RODRIGUEZ PABLO",
+    "REYES GOMEZ CARMEN", "ESPIRITU VENEGAS DAVID", "GARCIA SALAZAR SILVIA", "ORTEGA HUAMAN RAUL",
+    "HUAMAN ROMERO MILAGROS", "TORRES LEON DANIEL", "VARGAS AYALA ANA", "LEON PEÑA LUIS",
+    "GUSTAMANTE AGUIRRE MONICA", "AGUIRRE GUZMAN FRANCISCO", "MEDINA CABRERA FATIMA", "CABRERA SILVA CARLOS",
+    "SILVA BENITES LUZ", "MORALES PACHECO RENZO", "JIMENEZ FARFAN BEATRIZ", "CRUZ TOLEDO JULIO",
+    "GUZMAN LUNA PAOLA", "PACHECO RAMOS WALTER", "ALVARADO CHUMPITAZ SONIA", "RAMOS PALOMINO MARTIN",
+    "PALOMINO ALVARADO PATRICIA", "DELGADO VELASQUEZ CESAR"
+];
+
+// --- FUNCIONES DE GESTIÓN ACADÉMICA ---
+
+// Almacenamiento temporal (localstorage si queremos persistencia básica)
+// key format: 'CSR_data_CARRERA_CICLO'
+let currentGroupData = null;
+let currentAttendanceData = {}; // Guardada por Fecha y Curso
+
+// Configurar fecha de asistencia hoy por defecto
+document.getElementById('asistenciaDate').valueAsDate = new Date();
+
+// Listener Cargar Grupo
+document.getElementById('btnCargarEstudiantes').addEventListener('click', loadGroup);
+
+function loadGroup() {
+    const carreraId = document.getElementById('carreraSelect').value;
+    const cicloId = document.getElementById('cicloSelect').value;
+
+    if (!carreraId || !cicloId) {
+        alert("Por favor, seleccione Programa de Estudios y Ciclo Académico.");
+        return;
+    }
+
+    const cursosGrupo = catalogoCursos[carreraId]?.[cicloId];
+
+    if (!cursosGrupo) {
+        alert("No se encontraron cursos para esta selección o carrera no implementada completamente.");
+        return;
+    }
+
+    // Actualizar Títulos e UI
+    const carreraName = document.getElementById('carreraSelect').options[document.getElementById('carreraSelect').selectedIndex].text;
+    const cicloLabel = document.getElementById('cicloSelect').options[document.getElementById('cicloSelect').selectedIndex].text;
+    document.getElementById('carreraCicloTitulo').innerText = `${carreraName} - ${cicloLabel}`;
+    document.getElementById('fechaActual').innerText = `Hoy: ${new Date().toLocaleDateString()}`;
+    document.getElementById('print-title-notas').innerText = `Registro de Notas - ${carreraName} - ${cicloLabel} (IESTP "Carlos Salazar Romero")`;
+    document.getElementById('content-area').style.display = 'flex';
+
+    // Intentar cargar datos existentes o crear nuevos
+    const storageKey = `CSR_data_${carreraId}_${cicloId}`;
+    const stored = localStorage.getItem(storageKey);
+
+    if (stored) {
+        currentGroupData = JSON.parse(stored);
+    } else {
+        // Inicializar datos para 30 alumnos
+        currentGroupData = [];
+        for (let i = 0; i < 30; i++) {
+            let alumno = {
+                id: i + 1,
+                nombre: nombresAlumnosFicticios[i] || `Alumno Ficticio ${i+1}`, // Nombres aleatorios de la lista
+                notas: {} // { 'CursoNombre': { I1: '', I2: '', I3: '', prom: '' } }
+            };
+            // Inicializar notas en blanco para cada curso
+            cursosGrupo.forEach(curso => {
+                alumno.notas[curso] = { I1: null, I2: null, I3: null, prom: null };
+            });
+            currentGroupData.push(alumno);
+        }
+        localStorage.setItem(storageKey, JSON.stringify(currentGroupData));
+    }
+
+    // Actualizar Select de cursos en asistencia
+    const asistCursoSelect = document.getElementById('asistenciaCursoSelect');
+    asistCursoSelect.innerHTML = '<option value="">Seleccione curso...</option>';
+    cursosGrupo.forEach(curso => {
+        const option = document.createElement('option');
+        option.value = curso;
+        option.text = curso;
+        asistCursoSelect.appendChild(option);
+    });
+
+    renderNotasTable(cursosGrupo);
+    loadAttendanceForDate(); // Intenta cargar la asistencia para la fecha por defecto
+}
+
+// --- RENDER NOTAS ---
+
+function renderNotasTable(cursosGrupo) {
+    const headerRow = document.getElementById('notasHeader');
+    const tbody = document.getElementById('notasBody');
+
+    // Limpiar header anterior
+    headerRow.innerHTML = '<th class="fixed-col">No.</th><th class="fixed-col">APELLIDOS Y NOMBRES</th>';
+    tbody.innerHTML = '';
+
+    // Crear cabeceras de curso
+    cursosGrupo.forEach(curso => {
+        const th = document.createElement('th');
+        // Usar title para mostrar el nombre completo, truncar si es largo
+        th.title = curso;
+        th.innerText = curso.length > 30 ? curso.substring(0,27) + "..." : curso;
+        th.style.cursor = 'help';
+        headerRow.appendChild(th);
+    });
+
+    // Cargar alumnos y notas
+    currentGroupData.forEach((alumno, index) => {
+        const tr = document.createElement('tr');
+
+        // Columnas Fijas
+        tr.innerHTML = `<td class="fixed-col">${index + 1}</td><td class="fixed-col" style="text-align:left;">${alumno.nombre}</td>`;
+
+        // Columnas por curso
+        cursosGrupo.forEach(curso => {
+            const td = document.createElement('td');
+            const dataNota = alumno.notas[curso] || {};
+
+            // Inputs para 3 indicadores
+            const i1Val = dataNota.I1 !== null ? dataNota.I1 : '';
+            const i2Val = dataNota.I2 !== null ? dataNota.I2 : '';
+            const i3Val = dataNota.I3 !== null ? dataNota.I3 : '';
+            const promVal = dataNota.prom !== null ? dataNota.prom : '';
+
+            let cssAverage = 'nota-aprobada';
+            if(dataNota.prom !== null && parseFloat(dataNota.prom) < 13) cssAverage = 'nota-desaprobada';
+
+
+            td.innerHTML = `
+                <div style="display:flex; justify-content:center; gap:2px; align-items:center;">
+                    <input type="number" class="input-nota" title="Indicador 1" placeholder="I1" min="0" max="20" value="${i1Val}" onblur="saveNota(${alumno.id}, '${escapeString(curso)}', 'I1', this.value)">
+                    <input type="number" class="input-nota" title="Indicador 2" placeholder="I2" min="0" max="20" value="${i2Val}" onblur="saveNota(${alumno.id}, '${escapeString(curso)}', 'I2', this.value)">
+                    <input type="number" class="input-nota" title="Indicador 3" placeholder="I3" min="0" max="20" value="${i3Val}" onblur="saveNota(${alumno.id}, '${escapeString(curso)}', 'I3', this.value)">
+                    <span class="final-average ${cssAverage}" id="prom_${alumno.id}_${curso.replace(/ /g,'_')}">${promVal}</span>
+                </div>
+            `;
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+}
+
+function saveNota(alumnoId, cursoNom, indicador, value) {
+    value = value.trim() === '' ? null : parseFloat(value);
+    if(value !== null && (value < 0 || value > 20)) {
+        alert("La nota debe estar entre 0 y 20");
+        event.target.value = '';
+        value = null;
+    }
+
+    const alumnoIndex = currentGroupData.findIndex(a => a.id === alumnoId);
+    if (alumnoIndex === -1) return;
+
+    if (!currentGroupData[alumnoIndex].notas[cursoNom]) {
+        currentGroupData[alumnoIndex].notas[cursoNom] = { I1: null, I2: null, I3: null, prom: null };
+    }
+
+    currentGroupData[alumnoIndex].notas[cursoNom][indicador] = value;
+
+    // Calcular promedio
+    const n = currentGroupData[alumnoIndex].notas[cursoNom];
+    const notasValidas = [n.I1, n.I2, n.I3].filter(nVal => nVal !== null);
+
+    if (notasValidas.length > 0) {
+        // Promedio simple (tecnológico)
+        const prom = (notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length).toFixed(1);
+        currentGroupData[alumnoIndex].notas[cursoNom].prom = prom;
+        
+        // Actualizar UI promedio
+        const promSpan = document.getElementById(`prom_${alumnoId}_${cursoNom.replace(/ /g,'_')}`);
+        promSpan.innerText = prom;
+        promSpan.className = prom < 13 ? 'final-average nota-desaprobada' : 'final-average nota-aprobada';
+    } else {
+        currentGroupData[alumnoIndex].notas[cursoNom].prom = null;
+        document.getElementById(`prom_${alumnoId}_${cursoNom.replace(/ /g,'_')}`).innerText = '';
+    }
+
+    // Guardar en Storage
+    const carreraId = document.getElementById('carreraSelect').value;
+    const cicloId = document.getElementById('cicloSelect').value;
+    localStorage.setItem(`CSR_data_${carreraId}_${cicloId}`, JSON.stringify(currentGroupData));
+}
+
+// --- GESTIÓN ASISTENCIA ---
+
+function loadAttendanceForDate() {
+    const fecha = document.getElementById('asistenciaDate').value;
+    const curso = document.getElementById('asistenciaCursoSelect').value;
+
+    if(!currentGroupData) return; // Grupo no cargado
+    if(!fecha) { alert("Seleccione una fecha."); return; }
+    
+    document.getElementById('asistencia-view').style.display = 'block';
+
+    if(!curso) {
+        // Si no hay curso seleccionado, mostrar vacío o info
+        document.getElementById('asistenciaBody').innerHTML = '<tr><td colspan="3">Seleccione un curso para ver la asistencia de la fecha.</td></tr>';
+        return;
+    }
+
+    // Key de asistencia: CSR_asist_CARRERA_CICLO_FECHA_CURSO
+    const carreraId = document.getElementById('carreraSelect').value;
+    const cicloId = document.getElementById('cicloSelect').value;
+    const asistKey = `CSR_asist_${carreraId}_${cicloId}_${fecha}_${curso}`;
+    const stored = localStorage.getItem(asistKey);
+
+    if(stored) {
+        currentAttendanceData = JSON.parse(stored);
+    } else {
+        // Inicializar asistencia vacía
+        currentAttendanceData = {};
+        currentGroupData.forEach(a => { currentAttendanceData[a.id] = null; }); // P: Presente, F: Falta, J: Justificada
+        localStorage.setItem(asistKey, JSON.stringify(currentAttendanceData));
+    }
+    
+    document.getElementById('print-title-asistencia').innerText = `Registro Asistencia (${fecha}) - ${curso} - IESTP "Carlos Salazar Romero"`;
+    renderAttendanceTable();
+}
+
+function renderAttendanceTable() {
+    const tbody = document.getElementById('asistenciaBody');
+    tbody.innerHTML = '';
+
+    currentGroupData.forEach((alumno, index) => {
+        const tr = document.createElement('tr');
+        const estado = currentAttendanceData[alumno.id];
+
+        let cssColor = '';
+        if(estado === 'P') cssColor = 'color-success';
+        if(estado === 'F') cssColor = 'color-danger';
+        if(estado === 'J') cssColor = 'color-warning';
+
+        tr.innerHTML = `
+            <td class="fixed-col">${index + 1}</td>
+            <td class="fixed-col" style="text-align:left;">${alumno.nombre}</td>
+            <td>
+                <select class="input-asistencia ${cssColor}" onchange="saveAttendanceStatus(${alumno.id}, this)">
+                    <option value="" ${!estado ? 'selected' : ''}></option>
+                    <option value="P" ${estado === 'P' ? 'selected' : ''}>P (Presente)</option>
+                    <option value="F" ${estado === 'F' ? 'selected' : ''}>F (Falta)</option>
+                    <option value="J" ${estado === 'J' ? 'selected' : ''}>J (Justificada)</option>
+                </select>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function saveAttendanceStatus(alumnoId, selectElement) {
+    const estado = selectElement.value;
+    currentAttendanceData[alumnoId] = estado === '' ? null : estado;
+
+    // Guardar Key
+    const carreraId = document.getElementById('carreraSelect').value;
+    const cicloId = document.getElementById('cicloSelect').value;
+    const fecha = document.getElementById('asistenciaDate').value;
+    const curso = document.getElementById('asistenciaCursoSelect').value;
+    const asistKey = `CSR_asist_${carreraId}_${cicloId}_${fecha}_${curso}`;
+
+    localStorage.setItem(asistKey, JSON.stringify(currentAttendanceData));
+
+    // Actualizar color select
+    let cssColor = '';
+    if(estado === 'P') cssColor = 'color-success';
+    if(estado === 'F') cssColor = 'color-danger';
+    if(estado === 'J') cssColor = 'color-warning';
+    selectElement.className = `input-asistencia ${cssColor}`;
+}
+
+// --- FUNCIONES UI & REPORTES ---
+
+function showView(viewId) {
+    document.getElementById('notas-view').style.display = viewId === 'notas' ? 'block' : 'none';
+    document.getElementById('asistencia-view').style.display = viewId === 'asistencia' ? 'block' : 'none';
+
+    // Actualizar tabs activa
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+
+function printTable(type) {
+    window.print(); // Simplemente imprimirá lo visible con los estilos @media print
+}
+
+// Exportar Notas a Excel
+function exportToExcel(type) {
+    const carreraName = document.getElementById('carreraSelect').options[document.getElementById('carreraSelect').selectedIndex].text;
+    const cicloLabel = document.getElementById('cicloSelect').options[document.getElementById('cicloSelect').selectedIndex].text;
+
+    const carreraId = document.getElementById('carreraSelect').value;
+    const cicloId = document.getElementById('cicloSelect').value;
+    const cursosGrupo = catalogoCursos[carreraId][cicloId];
+
+    const dataExcel = [];
+
+    // Header 1: Carrera/Ciclo
+    dataExcel.push([`IESTP "Carlos Salazar Romero" - Registro de Notas - ${carreraName} - ${cicloLabel}`]);
+    dataExcel.push([]); // Espacio
+
+    // Header 2: Curso
+    let header = ["Nro.", "Apellidos y Nombres"];
+    cursosGrupo.forEach(curso => header.push(curso + " - Prom."));
+    dataExcel.push(header);
+
+    // Datos Alumnos
+    currentGroupData.forEach((alumno, idx) => {
+        let row = [idx + 1, alumno.nombre];
+        cursosGrupo.forEach(curso => {
+            row.push(alumno.notas[curso]?.prom || '');
+        });
+        dataExcel.push(row);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(dataExcel);
+    XLSX.utils.book_append_sheet(wb, ws, `Notas ${cicloLabel}`);
+    XLSX.writeFile(wb, `Registro_Notas_IESTP_CSR_${carreraId}_${cicloLabel}.xlsx`);
+}
+
+// Exportar Asistencia a Excel
+function exportAttendanceToExcel() {
+     if(!currentGroupData) return;
+    const carreraName = document.getElementById('carreraSelect').options[document.getElementById('carreraSelect').selectedIndex].text;
+    const cicloLabel = document.getElementById('cicloSelect').options[document.getElementById('cicloSelect').selectedIndex].text;
+    const fecha = document.getElementById('asistenciaDate').value;
+    const curso = document.getElementById('asistenciaCursoSelect').value;
+
+    if(!fecha || !curso) { alert("Seleccione fecha y curso para exportar."); return; }
+
+    const dataExcel = [];
+    dataExcel.push([`IESTP "Carlos Salazar Romero" - Registro de Asistencia (${fecha})`]);
+    dataExcel.push([`Carrera: ${carreraName} - Ciclo: ${cicloLabel} - Curso: ${curso}`]);
+    dataExcel.push([]); // Espacio
+
+    dataExcel.push(["Nro.", "Apellidos y Nombres", "Estado (P/F/J)"]);
+
+    currentGroupData.forEach((alumno, idx) => {
+        dataExcel.push([idx + 1, alumno.nombre, currentAttendanceData[alumno.id] || '-']);
+    });
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(dataExcel);
+    XLSX.utils.book_append_sheet(wb, ws, "Asistencia");
+    XLSX.writeFile(wb, `Asistencia_IESTP_CSR_${curso}_${fecha}.xlsx`);
+}
+
+// Utils
+function escapeString(str) {
+    return str.replace(/'/g, "\\'");
+}
+
+</script>
+
+</body>
+</html>
